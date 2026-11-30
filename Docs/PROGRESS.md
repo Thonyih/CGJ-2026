@@ -2,6 +2,21 @@
 
 What has been done, newest first.
 
+## 2026-11-30 - Assignment A3: clean version (`assignments/A3-pickagram-clean/`)
+- Rebuilt A3 step by step from the lecture's hello-3d-world and mesh-loader, with simple code. All of it is in `src/A3-Assignment.cpp`.
+- **Geometry:**
+  - `Blender/make-pieces.py` builds the 6 sloped pieces and the table in Blender and exports them to `assets/*.obj`. Each mesh has corner 0 at the origin, and 89 = the side of the Tangram square.
+  - Each mesh is loaded once. The two large triangles share one mesh, as in Lecture 6.
+  - Sizes are in `docs/PIECE-SIZES.md`.
+- **Scene graph:** Root → Table → {table top, 7 pieces}, drawn with `world = parentWorld * local`. Each piece has a colour uniform and a tint per face.
+- **Animation:** the left/right arrows move between the box (flat on the table) and the shark (standing). Positions use `mix` and rotations use `slerp`, and the animation stops when the key is released.
+- **Cameras:** 2 quaternion orbit cameras (right drag, scroll), `C` to switch, `P` for perspective/orthographic, and no stretching on resize.
+- **Table:** a left drag moves it along the camera's right/front vectors.
+- **Running it:** the build copies the models to `build\assets\`, so the `.exe` also runs outside Visual Studio.
+- **Verified:**
+  - Debug and Release build.
+  - Tested in the running program: the animation, orbit (including over the pole), table drag, scroll, `C`, `P`, a wide and a tall window, and both `.exe` files started from their own folders.
+
 ## 2026-11-23 - Assignment A3: 3D Pickagram (`assignments/A3-pickagram/`)
 - Built on the lecture's hello-3d-world (camera UBO) and mesh-loader (`mgl::Mesh` + Assimp). The teacher's `mgl` (04-mesh-loader version) is unchanged.
 - **Geometry:**

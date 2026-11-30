@@ -12,4 +12,5 @@ See [INSTRUCTIONS.md](INSTRUCTIONS.md) for how to build and run the project.
 | `assignments/A2-tangram/` | Assignment A2, 2D Tangram shark (first version, fully commented). Visual Studio only: open `A2-tangram.sln` ([README](assignments/A2-tangram/README.md)) |
 | `assignments/A3-pickagram/` | Assignment A3, 3D Pickagram (Blender meshes, Assimp, scene graph, quaternion cameras, box ↔ shark animation). Visual Studio only: open `A3-pickagram.sln` ([README](assignments/A3-pickagram/README.md)) |
 | `assignments/A2-tangram-clean/` | Assignment A2, **delivered version** (group 3), rebuilt step by step from the lecture's hello-2d-world. Visual Studio only: open `A2-tangram-clean.sln` |
+| `assignments/A3-pickagram-clean/` | Assignment A3, clean version, rebuilt step by step from the lecture's hello-3d-world and mesh-loader (Blender script for the pieces, simple code). Visual Studio only: open `A3-pickagram-clean.sln` ([README](assignments/A3-pickagram-clean/README.md)) |
 | `Docs/PROGRESS.md` | Progress log |
