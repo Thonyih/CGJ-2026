@@ -1,27 +1,11 @@
-////////////////////////////////////////////////////////////////////////////////
-//
-// Assignment A3 - Pickagram (Group 3)
-//
-// Built on the lecture code: hello-3d-world (camera) and mesh-loader (Mesh).
-//
-// Controls:
-//   LEFT / RIGHT arrow (hold)  animate to the box / to the shark
-//   Left mouse drag            move the table (and everything on it)
-//   Right mouse drag           orbit the camera
-//   Scroll wheel               camera closer / further
-//   C                          switch camera
-//   P                          perspective / orthographic
-//
-// Units: 89 = side of the Tangram square.
-//
-////////////////////////////////////////////////////////////////////////////////
+// Assignment A3 - Pickagram (Grupo 3)
 
 #include <cmath>
 #include <memory>
 #include <string>
 #include <vector>
 
-#include "../mgl/mgl.hpp" // IWYU pragma: keep
+#include "../mgl/mgl.hpp"
 
 ////////////////////////////////////////////////////////////////////// SETTINGS
 
@@ -37,7 +21,7 @@ const glm::vec3 Y_AXIS(0.0f, 1.0f, 0.0f);
 const glm::vec3 Z_AXIS(0.0f, 0.0f, 1.0f);
 
 /////////////////////////////////////////////////////////////////// SCENE GRAPH
-// Node = mesh + shader + ModelMatrix (relative to its parent).
+// Node = mesh + shader + ModelMatrix
 // Draw: world = parentWorld * ModelMatrix, then draw the children.
 
 class SceneNode {
@@ -105,14 +89,14 @@ glm::vec3 OrbitCamera::right() { return Orientation * X_AXIS; }
 glm::vec3 OrbitCamera::front() { return Orientation * -Z_AXIS; }
 
 // dx, dy in pixels. Turn around the camera's own up (dx) and right (dy) axes
-// (quaternions on the right): no fixed axis, so no gimbal lock.
+// (quaternions on the right) no fixed axis, so no gimbal lock.
 void OrbitCamera::orbit(float dx, float dy) {
     glm::quat turnAroundUp = glm::angleAxis(glm::radians(-0.3f * dx), Y_AXIS);
     glm::quat turnAroundRight = glm::angleAxis(glm::radians(-0.3f * dy), X_AXIS);
     Orientation = glm::normalize(Orientation * turnAroundUp * turnAroundRight);
 }
 
-// steps > 0: closer.
+// steps > 0 closer.
 void OrbitCamera::zoom(float steps) {
     Distance = Distance * (1.0f - 0.1f * steps);
     if (Distance < SIZE) Distance = SIZE;
@@ -143,7 +127,7 @@ glm::mat4 OrbitCamera::projectionMatrix(float aspect) {
 const int NUMBER_OF_PIECES = 7;
 const int NUMBER_OF_MESHES = 6;
 
-// Each mesh is loaded once (lecture 6: reuse geometry).
+// Each mesh loaded once.
 const std::string MESH_FILE[NUMBER_OF_MESHES] = {
         "large.obj",         // 0
         "small-center.obj",  // 1
@@ -152,7 +136,7 @@ const std::string MESH_FILE[NUMBER_OF_MESHES] = {
         "parallelogram.obj", // 4
         "medium.obj"};       // 5
 
-// Mesh of each piece (both large triangles use mesh 0).
+// Mesh of each piece (large triangles use mesh 0).
 const int PIECE_MESH[NUMBER_OF_PIECES] = {
         0,  // head, blue
         0,  // body, magenta
@@ -160,7 +144,8 @@ const int PIECE_MESH[NUMBER_OF_PIECES] = {
         2,  // lower fin, red
         3,  // body, green
         4,  // tail stalk, orange
-        5}; // tail, purple
+        5   // tail, purple
+}; 
 
 const glm::vec3 COLOR[NUMBER_OF_PIECES] = {
         {0.07f, 0.51f, 0.94f},  // blue
@@ -169,7 +154,8 @@ const glm::vec3 COLOR[NUMBER_OF_PIECES] = {
         {0.92f, 0.27f, 0.16f},  // red
         {0.14f, 0.67f, 0.14f},  // green
         {1.00f, 0.55f, 0.00f},  // orange
-        {0.43f, 0.23f, 0.75f}}; // purple
+        {0.43f, 0.23f, 0.75f}   // purple
+}; 
 
 const float SHARK[NUMBER_OF_PIECES][3] = {
         // x               y          angle
@@ -179,7 +165,8 @@ const float SHARK[NUMBER_OF_PIECES][3] = {
         {0.0f,             0.0f,     180.0f},  // red
         {2.0f * Q,         0.0f,      45.0f},  // green
         {2.0f * Q,         0.0f,      45.0f},  // orange
-        {3.0f * Q + 44.5f, Q,        135.0f}}; // purple (tail as in A2)
+        {3.0f * Q + 44.5f, Q,        135.0f} // purple (tail as in A2)
+};
 
 const float BOX[NUMBER_OF_PIECES][3] = {
         // x      y      angle
@@ -189,7 +176,9 @@ const float BOX[NUMBER_OF_PIECES][3] = {
         {89.0f,   44.5f,   90.0f},  // red:     top right
         {44.5f,   44.5f,  -90.0f},  // green:   corner 0 (the peak) at the centre
         {0.0f,    0.0f,     0.0f},  // orange:  bottom left
-        {89.0f,   44.5f,  225.0f}}; // purple:  bottom right
+        {89.0f,   44.5f,  225.0f}   // purple:  bottom right
+};
+
 
 // Table top is at y = 0. Shark: lowest point (-Q) on the table.
 // Box: lifted by PEAK so it rests on its back peak.
