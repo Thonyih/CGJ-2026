@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A3 Pickagram Explained</title>
+<style>
+  :root {
+    --bg: #f4f2ee; --card: #ffffff; --ink: #1f2328; --muted: #5d6670;
+    --accent: #2f6fd0; --code-bg: #1f2430; --code-ink: #e6e6e6;
+    --tag-g: #e7f0ff; --tag-c: #fff1df; --line: #d9d4cc;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 17px/1.45 "Segoe UI", Arial, sans-serif; }
+  .deck { height: 100%; display: flex; flex-direction: column; }
+  .slide { display: none; flex: 1; padding: 28px 40px 16px; overflow: auto; }
+  .slide.on { display: block; }
+  h1 { font-size: 34px; margin: 0 0 6px; }
+  h2 { font-size: 26px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .05em;
+    text-transform: uppercase; padding: 2px 8px; border-radius: 99px; margin-bottom: 6px; }
+  .g { background: var(--tag-g); color: #1d4f9e; }
+  .c { background: var(--tag-c); color: #8a4b00; }
+  pre { background: var(--code-bg); color: var(--code-ink); padding: 12px 14px; border-radius: 8px;
+    font: 14px/1.45 Consolas, "Courier New", monospace; overflow-x: auto; margin: 8px 0; }
+  code { font-family: Consolas, "Courier New", monospace; background: #ece8e1; padding: 0 4px; border-radius: 4px; }
+  pre code { background: none; padding: 0; }
+  .cm { color: #8fbf7f; } .kw { color: #7fb4ff; }
+  ul { margin: 6px 0 6px 20px; padding: 0; } li { margin: 4px 0; }
+  .lec { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .big { font-size: 22px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  td, th { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  svg { max-width: 100%; max-height: 240px; height: auto; display: block; margin: 0 auto; }
+  .nav { display: flex; align-items: center; justify-content: space-between; padding: 8px 40px 14px; color: var(--muted); }
+  .nav button { font: inherit; padding: 6px 16px; border: 1px solid var(--line); background: var(--card); border-radius: 8px; cursor: pointer; }
+  @media (max-width: 800px) { .cols { grid-template-columns: 1fr; } .slide { padding: 18px 16px; } .nav { padding: 8px 16px; } }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 1 -->
+<section class="slide on">
+  <h1>A3 · Pickagram, explained</h1>
+  <p class="sub">The shark from A2, now in 3D. Each slide pairs the <b>graphics idea</b> with the <b>code</b> in <code>A3-Assignment.cpp</code>.</p>
+  <div class="cols">
+    <div class="box"><span class="tag g">Graphics</span>
+      <ul>
+        <li>3D meshes from Blender (Lecture 6)</li>
+        <li>Model → view → projection matrices (Lectures 2, 5)</li>
+        <li>Scene graph: children follow parents (Lecture 6)</li>
+        <li>Quaternions, SLERP, gimbal lock (Lecture 3)</li>
+        <li>Orbit camera, perspective / orthographic (Lecture 5)</li>
+      </ul></div>
+    <div class="box"><span class="tag c">Code</span>
+      <ul>
+        <li><code>SceneNode</code>: one thing to draw</li>
+        <li><code>OrbitCamera</code>: one camera</li>
+        <li><code>SHARK</code>, <code>BOX</code>: where the pieces go</li>
+        <li><code>MyApp</code>: loads, animates, draws, reads input</li>
+        <li>Shaders: <code>color-vs.glsl</code>, <code>color-fs.glsl</code></li>
+      </ul></div>
+  </div>
+  <p class="lec">Use ← → keys or the buttons. Press F for full screen.</p>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h2>What A3 asks, and where it is</h2>
+  <p class="sub">The assignment statement, mapped to the code.</p>
+  <table>
+    <tr><th>Requirement</th><th>Code</th></tr>
+    <tr><td>3D shapes from Blender, loaded with Assimp</td><td><code>createMeshes()</code> → <code>mgl::Mesh::create("large.obj")</code></td></tr>
+    <tr><td>A colour per piece, a different tint per face</td><td><code>COLOR[]</code> + <code>color-fs.glsl</code></td></tr>
+    <tr><td>Scene graph: mesh + shader + ModelMatrix, parent → child</td><td><code>SceneNode</code>, <code>createSceneGraph()</code></td></tr>
+    <tr><td>Pieces on a table; left drag moves the table</td><td><code>Table</code> node, <code>moveTable()</code></td></tr>
+    <tr><td>Box (flat) ↔ shark (standing) with ← →, can stop halfway</td><td><code>SHARK</code>, <code>BOX</code>, <code>animate()</code></td></tr>
+    <tr><td>2 orbit cameras, right drag, scroll, quaternions</td><td><code>OrbitCamera</code>, <code>cursorCallback()</code></td></tr>
+    <tr><td>C switches camera, P switches projection</td><td><code>keyCallback()</code></td></tr>
+    <tr><td>No stretching on resize</td><td><code>windowSizeCallback()</code> + <code>aspect</code></td></tr>
+  </table>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <h2>Units, and what <code>Q</code> is</h2>
+  <p class="sub">The whole Tangram square is 89 units (the real Pickagram is 89 mm). Meshes and placements both use 89.</p>
+  <div class="cols">
+    <div class="box"><span class="tag g">Graphics</span>
+      <svg viewBox="0 0 320 210" role="img" aria-label="Small triangle with legs Q">
+        <polygon points="40,170 280,170 160,50" fill="#e9776a" stroke="#333" stroke-width="2"/>
+        <text x="160" y="195" text-anchor="middle" font-size="15">long side = 44.5 (½ of the square)</text>
+        <text x="80" y="100" font-size="16" font-weight="700">Q</text>
+        <text x="228" y="100" font-size="16" font-weight="700">Q</text>
+        <rect x="151" y="56" width="12" height="12" fill="none" stroke="#333" transform="rotate(45 157 62)"/>
+      </svg>
+      <p>The small triangle's long side is 44.5. Its two short sides (legs) are</p>
+      <p class="big">Q = 44.5 ÷ √2 = 89 · √2 / 4 ≈ 31.47</p>
+      <p>Q is also the side of the square piece. It is the "step" used to place the shark pieces.</p>
+    </div>
+    <div class="box"><span class="tag c">Code</span>
+<pre><code>const float SIZE = 89.0f;   <span class="cm">// side of the Tangram square</span>
+const float Q = 31.4663f;   <span class="cm">// 89 * √2 / 4</span></code></pre>
+      <p>The placement tables are in the same 89 units, so they are used directly:</p>
+<pre><code>SharkPosition[i] = SHARK_OFFSET +
+    glm::vec3(SHARK[i][0], SHARK[i][1], 0.0f);</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <h2>Meshes and model space</h2>
+  <p class="sub">A mesh is the shape's own coordinates, before it is placed anywhere.</p>
+  <div class="cols">
+    <div class="box"><span class="tag g">Graphics</span>
+      <ul>
+        <li>An <b>.obj</b> file lists positions <code>v</code>, normals <code>vn</code> and faces <code>f</code> (Lecture 6, pp. 2–3).</li>
+        <li><b>Model space</b>: every piece has <b>corner 0 at (0, 0, 0)</b>, outline in x-y, depth along z (±half depth).</li>
+        <li>So "place a piece" = turn it around corner 0, then move corner 0. Exactly like A2.</li>
+        <li>The pieces slope like the real Pickagram: 13 deep at the rim, 55 at the centre.</li>
+      </ul></div>
+    <div class="box"><span class="tag c">Code</span>
+<pre><code>const std::string MESH_FILE[NUMBER_OF_MESHES] = {
+    "large.obj", "small-center.obj", ... };
+
+<span class="cm">// Mesh of each piece (both large triangles use mesh 0).</span>
+const int PIECE_MESH[NUMBER_OF_PIECES] = {0, 0, 1, 2, 3, 4, 5};
+
+for (int i = 0; i &lt; NUMBER_OF_MESHES; i++) {
+    Meshes[i] = std::make_unique&lt;mgl::Mesh&gt;();
+    Meshes[i]-&gt;joinIdenticalVertices();
+    Meshes[i]-&gt;create(ASSETS + MESH_FILE[i]);  <span class="cm">// Assimp</span>
+}</code></pre>
+      <p>Each file is loaded once and shared (Lecture 6: reuse geometry).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <h2>From a vertex to the screen</h2>
+  <p class="sub">Every corner goes through 3 matrices (Lecture 5, pp. 3–7).</p>
+  <div class="cols">
+    <div class="box"><span class="tag g">Graphics</span>
+      <svg viewBox="0 0 420 120" role="img" aria-label="Model to clip pipeline">
+        <g font-size="13" text-anchor="middle">
+          <rect x="5" y="35" width="80" height="44" rx="8" fill="#fff" stroke="#333"/><text x="45" y="62">model</text>
+          <rect x="115" y="35" width="80" height="44" rx="8" fill="#fff" stroke="#333"/><text x="155" y="62">world</text>
+          <rect x="225" y="35" width="80" height="44" rx="8" fill="#fff" stroke="#333"/><text x="265" y="62">camera</text>
+          <rect x="335" y="35" width="80" height="44" rx="8" fill="#fff" stroke="#333"/><text x="375" y="62">clip</text>
+          <text x="100" y="25">Model</text><text x="210" y="25">View</text><text x="320" y="25">Projection</text>
+        </g>
+        <g stroke="#2f6fd0" stroke-width="2"><line x1="85" y1="57" x2="113" y2="57"/><line x1="195" y1="57" x2="223" y2="57"/><line x1="305" y1="57" x2="333" y2="57"/></g>
+      </svg>
+      <ul>
+        <li><b>ModelMatrix</b>: places the piece in the world (one per node).</li>
+        <li><b>ViewMatrix</b>: moves the world so the camera is at the origin looking down −z.</li>
+        <li><b>ProjectionMatrix</b>: perspective or orthographic, into the −1…+1 clip box.</li>
+      </ul></div>
+    <div class="box"><span class="tag c">Code (color-vs.glsl)</span>
+<pre><code>layout(location = 1) in vec3 inPosition;
+layout(location = 2) in vec3 inNormal;
+uniform mat4 ModelMatrix;
+uniform Camera { mat4 ViewMatrix; mat4 ProjectionMatrix; };
+
+gl_Position = ProjectionMatrix * ViewMatrix
+            * ModelMatrix * vec4(inPosition, 1.0);</code></pre>
+      <p>Slots 1 and 2 are where <code>mgl::Mesh</code> puts position and normal. View and projection arrive together in the <b>Camera</b> uniform block (a UBO, Lecture 5 pp. 32–34).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <h2>Colour and the face tint</h2>
+  <p class="sub">One colour per piece, a different shade per face, so you see the 3D shape without lighting.</p>
+  <div class="cols">
+    <div class="box"><span class="tag g">Graphics</span>
+      <ul>
+        <li>A face's <b>normal</b> <code>N</code> is the unit arrow pointing out of it.</li>
+        <li>The <b>dot product</b> <code>dot(direction, N)</code> (Lecture 2, Part I) is +1 when the face points at <code>direction</code>, −1 when it points away.</li>
+        <li>Each face points a different way → a different number → a different shade.</li>
+        <li><code>0.6 + 0.4 · dot</code> keeps the shade between 0.2 and 1.0, so no face is black.</li>
+      </ul></div>
+    <div class="box"><span class="tag c">Code (color-fs.glsl)</span>
+<pre><code>uniform vec3 Color;           <span class="cm">// sent per piece</span>
+
+vec3 N = normalize(exNormal);
+vec3 direction = normalize(vec3(1.0, 0.5, 0.25));
+float shade = 0.6 + 0.4 * dot(direction, N);
+outColor = vec4(Color * shade, 1.0);</code></pre>
+      <p>C++ sends the colour right before each draw:</p>
+<pre><code>glUniform3fv(Shader-&gt;Uniforms["Color"].index, 1,
+             glm::value_ptr(Color));</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <h2>Placing a piece: <code>T * R</code></h2>
+  <p class="sub">Read right to left: first turn, then move (Lecture 2, Part II). There is no S: the meshes already have their real size.</p>
+  <div class="cols">
+    <div class="box"><span class="tag g">Graphics</span>
+      <ul>
+        <li><b>R</b> turns the piece around corner 0 (which is at the origin).</li>
+        <li><b>T</b> moves corner 0 to its place.</li>
+        <li>Order matters: <code>T*R</code> ≠ <code>R*T</code>. Moving first and then turning would swing the piece around the world origin.</li>
+      </ul></div>
+    <div class="box"><span class="tag c">Code (animate)</span>
+<pre><code>glm::mat4 T = glm::translate(glm::mat4(1.0f), position);
+glm::mat4 R = glm::mat4_cast(turn);   <span class="cm">// quaternion → matrix</span>
+Pieces[i].ModelMatrix = T * R;</code></pre>
+      <p><code>mat4_cast</code> turns a quaternion into a rotation matrix (Lecture 3, p. 28).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <h2>The scene graph</h2>
+  <p class="sub">A family tree of things to draw. A child's matrix is relative to its parent (Lecture 6, pp. 9–11).</p>
+  <div class="cols">
+    <div class="box"><span class="tag g">Graphics</span>
+      <svg viewBox="0 0 360 190" role="img" aria-label="Scene graph tree">
+        <g font-size="14" text-anchor="middle">
+          <rect x="140" y="5" width="80" height="32" rx="8" fill="#fff" stroke="#333"/><text x="180" y="26">Root</text>
+          <rect x="140" y="70" width="80" height="32" rx="8" fill="#fff" stroke="#333"/><text x="180" y="91">Table</text>
+          <rect x="20" y="140" width="110" height="32" rx="8" fill="#c8a882" stroke="#333"/><text x="75" y="161">TableTop</text>
+          <rect x="200" y="140" width="140" height="32" rx="8" fill="#cfe0ff" stroke="#333"/><text x="270" y="161">7 Pieces</text>
+        </g>
+        <g stroke="#333" stroke-width="1.5"><line x1="180" y1="37" x2="180" y2="70"/><line x1="180" y1="102" x2="75" y2="140"/><line x1="180" y1="102" x2="270" y2="140"/></g>
+      </svg>
+      <ul>
+        <li><b>world = parentWorld × ModelMatrix</b></li>
+        <li>Move <b>Table</b> → its TableTop and all 7 pieces move too.</li>
+        <li>The pieces still animate on their own, because their own matrix is separate.</li>
+      </ul></div>
+    <div class="box"><span class="tag c">Code</span>
+<pre><code>class SceneNode {
+public:
+    mgl::Mesh *Mesh = nullptr;
+    mgl::ShaderProgram *Shader = nullptr;
+    glm::mat4 ModelMatrix = glm::mat4(1.0f);
+    glm::vec3 Color = glm::vec3(1.0f);
+    std::vector&lt;SceneNode *&gt; Children;
+};
+
+void SceneNode::draw(glm::mat4 parentWorld) {
+    glm::mat4 world = parentWorld * ModelMatrix;
+    if (Mesh != nullptr) { <span class="cm">/* send world + Color, draw */</span> }
+    for (int i = 0; i &lt; (int)Children.size(); i++)
+        Children[i]-&gt;draw(world);
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <h2>Two configurations: shark and box</h2>
+  <p class="sub">Each piece is written like A2: (x, y of corner 0, angle). Square = 89.</p>
+  <div class="cols">
+    <div class="box"><span class="tag g">Graphics</span>
+      <ul>
+        <li><b>Shark</b>: standing up in the <b>x-y</b> plane, turned around <b>z</b>.</li>
+        <li><b>Box</b>: the closed square, then <b>laid flat</b> by turning −90° around <b>x</b>.</li>
+        <li>Laying flat sends the picture's y to −z: 2D (x, y) → 3D (x, 0, −y). The depth now points up.</li>
+        <li>The box is lifted by <code>PEAK</code> (27.5) so it rests on its lowest point.</li>
+      </ul></div>
+    <div class="box"><span class="tag c">Code</span>
+<pre><code>const float BOX[7][3] = {
+    <span class="cm">// x     y      angle</span>
+    {89.0f,  89.0f, 180.0f},  <span class="cm">// blue: top</span>
+    ... };
+
+glm::quat layFlat = glm::angleAxis(glm::radians(-90.0f), X_AXIS);
+
+SharkTurn[i] = glm::angleAxis(glm::radians(SHARK[i][2]), Z_AXIS);
+BoxPosition[i] = BOX_OFFSET +
+    glm::vec3(BOX[i][0], 0.0f, -BOX[i][1]);
+BoxTurn[i] = layFlat *
+    glm::angleAxis(glm::radians(BOX[i][2]), Z_AXIS);</code></pre>
+      <p><code>layFlat * turn</code>: first the 2D turn, then lay flat (right to left).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <h2>Quaternions in 4 recipes</h2>
+  <p class="sub">A quaternion stores one rotation. The code only uses these recipes (Lecture 3, pp. 23–30).</p>
+  <table>
+    <tr><th>Recipe</th><th>Lecture 3</th><th>GLM in our code</th></tr>
+    <tr><td>Rotation from an axis + angle: <code>q = (cos θ/2, axis · sin θ/2)</code></td><td>p. 23</td><td><code>glm::angleAxis(glm::radians(a), Z_AXIS)</code></td></tr>
+    <tr><td>Rotate a vector: <code>q v q⁻¹</code></td><td>p. 25</td><td><code>Orientation * Y_AXIS</code></td></tr>
+    <tr><td>Do q1 then q2: <code>q2 * q1</code> (right to left, like matrices)</td><td>p. 26</td><td><code>layFlat * turn</code></td></tr>
+    <tr><td>Quaternion → rotation matrix</td><td>p. 28</td><td><code>glm::mat4_cast(turn)</code></td></tr>
+    <tr><td>Smooth blend between two rotations (SLERP)</td><td>p. 30</td><td><code>glm::slerp(BoxTurn[i], SharkTurn[i], Progress)</code></td></tr>
+  </table>
+  <p class="lec">Why not 3 angles? Angles can hit <b>gimbal lock</b> (Lecture 3, pp. 2–6), and blending angles gives strange paths.</p>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <h2>The animation</h2>
+  <p class="sub">One number, <code>Progress</code>: 0 = box, 1 = shark. The keys only change it while held.</p>
+  <div class="cols">
+    <div class="box"><span class="tag g">Graphics</span>
+      <ul>
+        <li><b>Position</b>: straight line between the two places (<code>mix</code> = linear blend).</li>
+        <li><b>Rotation</b>: <b>SLERP</b>, the arc on the quaternion sphere at constant speed (Lecture 3, p. 30). Blending matrices would squash the piece.</li>
+        <li>Let go of the key → Progress stays → the pieces stop halfway. Press the other key → they go back.</li>
+        <li><code>elapsed</code> (seconds per frame) keeps the speed the same on fast and slow PCs.</li>
+      </ul></div>
+    <div class="box"><span class="tag c">Code (animate)</span>
+<pre><code>if (glfwGetKey(win, GLFW_KEY_LEFT) == GLFW_PRESS)
+    Progress = Progress - ANIMATION_SPEED * elapsed;
+if (glfwGetKey(win, GLFW_KEY_RIGHT) == GLFW_PRESS)
+    Progress = Progress + ANIMATION_SPEED * elapsed;
+<span class="cm">// keep it between 0 and 1</span>
+
+glm::vec3 position = glm::mix(BoxPosition[i], SharkPosition[i], Progress);
+glm::quat turn = glm::slerp(BoxTurn[i], SharkTurn[i], Progress);
+Pieces[i].ModelMatrix = T * R;</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <h2>The camera: a point on a sphere</h2>
+  <p class="sub">The camera sits on a sphere around <code>Center</code> and always looks at it.</p>
+  <div class="cols">
+    <div class="box"><span class="tag g">Graphics</span>
+      <svg viewBox="0 0 300 200" role="img" aria-label="Camera on a sphere around the center">
+        <circle cx="150" cy="105" r="80" fill="#eef3ff" stroke="#2f6fd0" stroke-dasharray="5 4"/>
+        <circle cx="150" cy="105" r="5" fill="#333"/><text x="160" y="122" font-size="13">Center</text>
+        <circle cx="207" cy="49" r="8" fill="#e9776a"/><text x="218" y="42" font-size="13">eye</text>
+        <line x1="150" y1="105" x2="203" y2="53" stroke="#333"/><text x="160" y="72" font-size="13">Distance</text>
+      </svg>
+      <ul>
+        <li><b>Orientation</b> (a quaternion) says where on the sphere: <code>eye = Center + Orientation · (0, 0, Distance)</code>.</li>
+        <li>The view matrix is <b>lookAt(eye, center, up)</b> (Lecture 5, pp. 8–15).</li>
+        <li>Scroll changes <b>Distance</b>. Right drag changes <b>Orientation</b>.</li>
+        <li>Two <code>OrbitCamera</code> objects = two cameras that each remember their own state.</li>
+      </ul></div>
+    <div class="box"><span class="tag c">Code</span>
+<pre><code>glm::vec3 OrbitCamera::eye() {
+    return Center + Orientation * glm::vec3(0.0f, 0.0f, Distance);
+}
+glm::vec3 OrbitCamera::up() { return Orientation * Y_AXIS; }
+
+glm::mat4 OrbitCamera::viewMatrix() {
+    return glm::lookAt(eye(), Center, up());
+}
+
+void OrbitCamera::zoom(float steps) {
+    Distance = Distance * (1.0f - 0.1f * steps);
+    <span class="cm">// + limits</span>
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <h2>Orbiting without gimbal lock</h2>
+  <p class="sub">Gimbal lock: two rotation axes line up and you lose one direction of movement (Lecture 3, pp. 2–6).</p>
+  <div class="cols">
+    <div class="box"><span class="tag g">Graphics</span>
+      <ul>
+        <li>If left/right always turned around the <b>world's</b> up axis, then when you look straight down that axis points at you: dragging left/right only spins the picture. That is gimbal lock.</li>
+        <li>Our turns use the <b>camera's own</b> up and right axes. They always lie across the screen, so they never line up with the view: no lock, even over the top.</li>
+        <li>Price: after mixed drags the horizon can tilt (known "trackball" behaviour).</li>
+      </ul></div>
+    <div class="box"><span class="tag c">Code</span>
+<pre><code>void OrbitCamera::orbit(float dx, float dy) {
+    glm::quat turnAroundUp =
+        glm::angleAxis(glm::radians(-0.3f * dx), Y_AXIS);
+    glm::quat turnAroundRight =
+        glm::angleAxis(glm::radians(-0.3f * dy), X_AXIS);
+    Orientation = glm::normalize(
+        Orientation * turnAroundUp * turnAroundRight);
+}</code></pre>
+      <p>The small turns are on the <b>right</b> of <code>Orientation</code>, so they happen in the camera's own axes (the p. 26 rule). <code>normalize</code> removes rounding drift (p. 23).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <h2>Projection, P and resizing</h2>
+  <p class="sub">Perspective: far things look smaller. Orthographic: same size at any distance (Lecture 5, pp. 17–31).</p>
+  <div class="cols">
+    <div class="box"><span class="tag g">Graphics</span>
+      <ul>
+        <li><b>aspect = width / height</b> goes into both projections. When the window changes shape, the projection changes with it, so nothing stretches.</li>
+        <li>mgl already resizes the viewport; we only keep the new size.</li>
+        <li>Ortho box half-height <code>h = Distance · tan(fovy/2)</code> = what the perspective camera sees at the centre, so pressing P keeps the size about the same.</li>
+      </ul></div>
+    <div class="box"><span class="tag c">Code</span>
+<pre><code>if (Perspective)
+    return glm::perspective(fovy, aspect, nearZ, farZ);
+float h = Distance * std::tan(fovy / 2.0f);
+return glm::ortho(-h * aspect, h * aspect, -h, h, nearZ, farZ);
+
+void MyApp::windowSizeCallback(..., int width, int height) {
+    if (width &gt; 0 &amp;&amp; height &gt; 0) {  <span class="cm">// 0 = minimised</span>
+        WindowWidth = width;
+        WindowHeight = height;
+    }
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <h2>Mouse and keys</h2>
+  <p class="sub">mgl calls our callbacks when something happens.</p>
+  <div class="cols">
+    <div class="box"><span class="tag g">Graphics</span>
+      <ul>
+        <li><b>Right drag</b>: orbit (previous slides).</li>
+        <li><b>Left drag</b>: move the table along the camera's <b>right</b> vector (left/right) and <b>front</b> vector (up = away).</li>
+        <li>Moving the <b>Table</b> node moves everything on it (scene graph).</li>
+        <li><b>C</b>: switch camera. <b>P</b>: switch projection on the current camera.</li>
+      </ul></div>
+    <div class="box"><span class="tag c">Code</span>
+<pre><code>void MyApp::cursorCallback(GLFWwindow *win, double xpos, double ypos) {
+    float dx = (float)(xpos - LastX);   <span class="cm">// mouse movement</span>
+    float dy = (float)(ypos - LastY);
+    LastX = xpos;  LastY = ypos;
+    if (right button pressed) Cameras[ActiveCamera].orbit(dx, dy);
+    if (left button pressed)  moveTable(dx, dy);
+}
+
+TablePosition = TablePosition + camera.right() * (dx * step);
+TablePosition = TablePosition + camera.front() * (-dy * step);
+Table.ModelMatrix = glm::translate(glm::mat4(1.0f), TablePosition);</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide">
+  <h2>One frame, start to finish</h2>
+  <p class="sub">What runs, in order.</p>
+  <div class="cols">
+    <div class="box"><span class="tag c">Once: initCallback</span>
+      <ol>
+        <li><code>createMeshes()</code>: read the .obj files (Assimp)</li>
+        <li><code>createShaderProgram()</code>: needs the meshes first</li>
+        <li><code>createCameras()</code>: the UBO + 2 orbit cameras</li>
+        <li><code>createConfigurations()</code>: SHARK/BOX tables → positions + quaternions</li>
+        <li><code>createSceneGraph()</code>: Root → Table → TableTop + 7 pieces</li>
+      </ol></div>
+    <div class="box"><span class="tag c">Every frame: displayCallback</span>
+      <ol>
+        <li><code>animate()</code>: update Progress, then each piece's <code>T * R</code></li>
+        <li><code>drawScene()</code>: put the active camera's view + projection in the UBO</li>
+        <li><code>Root.draw(identity)</code>: walk the tree, <code>world = parent × local</code>, draw each mesh</li>
+      </ol>
+      <p>In between, mgl calls the input callbacks (mouse, keys, scroll, resize).</p></div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide">
+  <h2>Check yourself</h2>
+  <p class="sub">If you can answer these, you understand A3.</p>
+  <ol>
+    <li>Why is Q = √2/4, and where is it used?</li>
+    <li>Why does every piece have corner 0 at (0, 0, 0)?</li>
+    <li>What would go wrong with <code>R * T</code> instead of <code>T * R</code>?</li>
+    <li>Why does moving the Table also move the pieces, but animating a piece does not move the Table?</li>
+    <li>What does <code>layFlat * turn</code> do first, and why does y become −z?</li>
+    <li>Why SLERP for turns but <code>mix</code> for positions?</li>
+    <li>What is gimbal lock, and why do the camera's own axes avoid it?</li>
+    <li>What happens to the picture if you remove <code>aspect</code> from the projection?</li>
+    <li>Why does each face of a piece have a different shade?</li>
+  </ol>
+</section>
+
+<div class="nav"><button id="prev">← Prev</button><span id="count"></span><button id="next">Next →</button></div>
+</div>
+<script>
+  var slides = document.querySelectorAll('.slide');
+  var i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    for (var k = 0; k < slides.length; k++) slides[k].classList.toggle('on', k === i);
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
+  }
+  document.getElementById('prev').onclick = function () { show(i - 1); };
+  document.getElementById('next').onclick = function () { show(i + 1); };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') show(i + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(i - 1);
+    if (e.key === 'f' || e.key === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+  });
+  var start = parseInt((location.hash || '#1').slice(1), 10);
+  show(isNaN(start) ? 0 : start - 1);
+</script>
+</body>
+</html>

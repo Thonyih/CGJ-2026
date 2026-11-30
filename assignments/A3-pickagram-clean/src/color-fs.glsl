@@ -8,9 +8,9 @@ uniform vec3 Color;
 
 void main(void) {
 
-	vec3 N = normalize(exNormal);
-	vec3 direction = normalize(vec3(1.0, 0.5, 0.25));
-	float shade = 0.6 + 0.4 * dot(direction, N);
+    vec3 N = normalize(exNormal);
+    vec3 direction = normalize(vec3(1.0, 0.5, 0.25));
+    float shade = 0.6 + 0.4 * dot(direction, N);
 
-	outColor = vec4(Color * shade, 1.0);
+    outColor = vec4(Color * shade, 1.0);
 }
