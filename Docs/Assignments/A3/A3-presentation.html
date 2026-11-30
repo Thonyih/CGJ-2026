@@ -75,7 +75,7 @@
   <p class="sub">The assignment statement, mapped to the code.</p>
   <table>
     <tr><th>Requirement</th><th>Code</th></tr>
-    <tr><td>3D shapes from Blender, loaded with Assimp</td><td><code>createMeshes()</code> → <code>mgl::Mesh::create("large.obj")</code></td></tr>
+    <tr><td>3D shapes from Blender, loaded with Assimp</td><td><code>createMeshes()</code> → <code>mgl::Mesh::create("large-triangle.obj")</code></td></tr>
     <tr><td>A colour per piece, a different tint per face</td><td><code>COLOR[]</code> + <code>color-fs.glsl</code></td></tr>
     <tr><td>Scene graph: mesh + shader + ModelMatrix, parent → child</td><td><code>SceneNode</code>, <code>createSceneGraph()</code></td></tr>
     <tr><td>Pieces on a table; left drag moves the table</td><td><code>Table</code> node, <code>moveTable()</code></td></tr>
@@ -127,7 +127,7 @@ const float Q = 31.4663f;   <span class="cm">// 89 * √2 / 4</span></code></pre
       </ul></div>
     <div class="box"><span class="tag c">Code</span>
 <pre><code>const std::string MESH_FILE[NUMBER_OF_MESHES] = {
-    "large.obj", "small-center.obj", ... };
+    "large-triangle.obj", "small-triangle-center.obj", ... };
 
 <span class="cm">// Mesh of each piece (both large triangles use mesh 0).</span>
 const int PIECE_MESH[NUMBER_OF_PIECES] = {0, 0, 1, 2, 3, 4, 5};

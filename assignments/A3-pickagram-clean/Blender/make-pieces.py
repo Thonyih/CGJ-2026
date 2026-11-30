@@ -27,16 +27,16 @@ L = 89 / math.sqrt(2)   # long side of the medium triangle (62.93)
 # The front side is at z = +half-depth, the back side at z = -half-depth.
 
 PIECES = [
-    ["large",
+    ["large-triangle",
      [(0, 0, RIM), (89, 0, RIM), (44.5, 44.5, PEAK)],
      [[0, 1, 2]]],
-    ["small-center",
+    ["small-triangle-center",
      [(0, 0, MID), (44.5, 0, MID), (22.25, 22.25, PEAK)],
      [[0, 1, 2]]],
-    ["small-corner",
+    ["small-triangle-corner",
      [(0, 0, RIM), (44.5, 0, RIM), (22.25, 22.25, MID)],
      [[0, 1, 2]]],
-    ["medium",  # corner 1 = middle of the long side; the front folds along 1-3
+    ["medium-triangle",  # corner 1 = middle of the long side; the front folds along 1-3
      [(0, 0, RIM), (L / 2, 0, MID), (L, 0, RIM), (L / 2, L / 2, RIM)],
      [[0, 1, 3], [1, 2, 3]]],
     ["square",  # corner 0 = the peak (centre of the box)

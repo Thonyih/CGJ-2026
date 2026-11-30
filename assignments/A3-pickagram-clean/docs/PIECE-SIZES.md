@@ -27,7 +27,7 @@ The meshes are built by `Blender/make-pieces.py`, which also exports them to `as
 
 `r = √2`. In the coordinate tables, each vertex is (x, y, h), and the front is at z = +h, the back at z = −h.
 
-### `large` (pieces 1 and 2)
+### `large-triangle` (pieces 1 and 2)
 
 | Corner | x | y | h |
 |---|---|---|---|
@@ -39,7 +39,7 @@ The meshes are built by `Blender/make-pieces.py`, which also exports them to `as
 - Depth 13 to 55.
 - The peak is at the right angle (corner 2).
 
-### `medium` (piece 7)
+### `medium-triangle` (piece 7)
 
 | Corner | x | y | h |
 |---|---|---|---|
@@ -52,7 +52,7 @@ The meshes are built by `Blender/make-pieces.py`, which also exports them to `as
 - Depth 13 to 34.
 - Corner 1 is the middle of the hypotenuse. The front and back faces fold along the crease from corner 1 to corner 3.
 
-### `small-center` (piece 4)
+### `small-triangle-center` (piece 4)
 
 | Corner | x | y | h |
 |---|---|---|---|
@@ -64,7 +64,7 @@ The meshes are built by `Blender/make-pieces.py`, which also exports them to `as
 - Depth 34 to 55.
 - In the box, its right angle touches the centre.
 
-### `small-corner` (piece 6)
+### `small-triangle-corner` (piece 6)
 
 | Corner | x | y | h |
 |---|---|---|---|
@@ -114,9 +114,9 @@ Each mesh was test-exported with the settings above. The signed volume of each f
 
 | Mesh | Area | Volume |
 |---|---|---|
-| large | 1980.25 | 53466.75 |
-| medium | 990.13 | 19802.50 |
-| small-center | 495.06 | 20297.56 |
-| small-corner | 495.06 | 9901.25 |
+| large-triangle | 1980.25 | 53466.75 |
+| medium-triangle | 990.13 | 19802.50 |
+| small-triangle-center | 495.06 | 20297.56 |
+| small-triangle-corner | 495.06 | 9901.25 |
 | square | 990.13 | 33664.25 |
 | parallelogram | 990.13 | 23267.94 |

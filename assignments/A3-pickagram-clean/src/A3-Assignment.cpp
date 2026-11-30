@@ -89,7 +89,7 @@ glm::vec3 OrbitCamera::right() { return Orientation * X_AXIS; }
 glm::vec3 OrbitCamera::front() { return Orientation * -Z_AXIS; }
 
 // dx, dy in pixels. Turn around the camera's own up (dx) and right (dy) axes
-// (quaternions on the right) no fixed axis, so no gimbal lock.
+// (quaternions on the right) no fixed axis, so (Hopefully) no gimbal lock.
 void OrbitCamera::orbit(float dx, float dy) {
     glm::quat turnAroundUp = glm::angleAxis(glm::radians(-0.3f * dx), Y_AXIS);
     glm::quat turnAroundRight = glm::angleAxis(glm::radians(-0.3f * dy), X_AXIS);
@@ -129,12 +129,12 @@ const int NUMBER_OF_MESHES = 6;
 
 // Each mesh loaded once.
 const std::string MESH_FILE[NUMBER_OF_MESHES] = {
-        "large.obj",         // 0
-        "small-center.obj",  // 1
-        "small-corner.obj",  // 2
+        "large-triangle.obj",         // 0
+        "small-triangle-center.obj",  // 1
+        "small-triangle-corner.obj",  // 2
         "square.obj",        // 3
         "parallelogram.obj", // 4
-        "medium.obj"};       // 5
+        "medium-triangle.obj"};       // 5
 
 // Mesh of each piece (large triangles use mesh 0).
 const int PIECE_MESH[NUMBER_OF_PIECES] = {
